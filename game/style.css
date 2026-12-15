@@ -55,9 +55,25 @@ button { font: inherit; cursor: pointer; }
   background: rgba(23, 18, 43, .78); color: var(--gold); font-weight: 700;
   font-size: 14px; letter-spacing: 2px; padding: 5px 10px; border-radius: 8px;
 }
-.ring.found { animation: ring-pop .45s cubic-bezier(.2, 1.6, .4, 1); transform-origin: center; transform-box: fill-box; }
+/* Motion personality: playful finds (anticipation, squash, overshoot),
+   premium dusk (slow ease, no bounce). Hand-written easing, no library. */
+.ring.found { animation: ring-pop .55s cubic-bezier(.2, 1.4, .36, 1); transform-origin: center; transform-box: fill-box; }
 .ring.pending { animation: ring-pulse .8s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
-@keyframes ring-pop { 0% { transform: scale(1.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ring-pop {
+  0% { transform: scale(1.75); opacity: 0; }
+  45% { transform: scale(.9, .94); opacity: 1; }
+  70% { transform: scale(1.05, 1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.spark { animation: spark-fly .7s cubic-bezier(.16, .84, .3, 1) forwards; opacity: 0; }
+@keyframes spark-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.25); opacity: 0; }
+}
+.dusk-veil { fill-opacity: var(--veil); animation: veil-dim 1s cubic-bezier(.4, 0, .2, 1); }
+@keyframes veil-dim { from { fill-opacity: calc(var(--veil) * .3); } to { fill-opacity: var(--veil); } }
+.relight-sweep { animation: sweep-across 1.25s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes sweep-across { from { transform: translateX(0); } to { transform: translateX(920px); } }
 @keyframes ring-pulse { from { transform: scale(1); } to { transform: scale(1.09); } }
 .hint-ring { animation: hint-spin 6s linear infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes hint-spin { to { transform: rotate(360deg); } }
@@ -66,20 +82,23 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- HUD ---------- */
 .hud {
-  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   background: rgba(34, 26, 64, .92); border: 1px solid #4a3f78;
   border-radius: 16px; padding: 10px 18px; margin-bottom: 12px;
 }
-.hud .scene-name { font-family: Georgia, serif; font-size: 24px; color: var(--gold); min-width: 190px; }
+.hud .scene-name { font-family: Georgia, serif; font-size: 24px; color: var(--gold); min-width: 152px; }
+.stat.streak .num { color: var(--rose); animation: streak-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes streak-pop { 0% { transform: scale(1.45); } 55% { transform: scale(.92); } 100% { transform: scale(1); } }
 .hud .scene-name small { display: block; font-family: inherit; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
-.stat { text-align: center; min-width: 86px; }
+.stat { text-align: center; min-width: 76px; }
 .stat .num { font-size: 38px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat .lab { font-size: 12px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
 .stat.remaining .num { color: var(--lantern); }
 .stat.timer .num.low { color: #ff5964; animation: ring-pulse .5s ease-in-out infinite alternate; }
 .dusk-meter { flex: 1; min-width: 210px; }
 .dusk-meter .lab { font-size: 12px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
-.dusk-meter .lab b { color: var(--lantern); font-size: 17px; letter-spacing: 0; }
+.dusk-meter .lab { white-space: nowrap; }
+.dusk-meter .lab b { color: var(--lantern); font-size: 16px; letter-spacing: 0; }
 .dusk-track {
   height: 18px; border-radius: 9px; margin-top: 5px; position: relative;
   background: linear-gradient(90deg, #f7d774, #f4a261 45%, #6b4a8f 78%, #241a4d);
@@ -125,10 +144,38 @@ button { font: inherit; cursor: pointer; }
 .float-text {
   position: absolute; left: 50%; top: 38%; transform: translateX(-50%);
   font-size: 44px; font-weight: 900; color: var(--gold); pointer-events: none;
-  text-shadow: 0 3px 18px rgba(0, 0, 0, .7); animation: float-up 1.4s ease-out forwards; z-index: 5;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, .7); animation: float-up 1.4s cubic-bezier(.2, 1.2, .36, 1) forwards; z-index: 5;
 }
 .float-text.bad { color: #ff5964; }
-@keyframes float-up { 0% { opacity: 0; margin-top: 26px; } 18% { opacity: 1; } 100% { opacity: 0; margin-top: -46px; } }
+@keyframes float-up {
+  0% { opacity: 0; margin-top: 30px; transform: translateX(-50%) scale(.7); }
+  22% { opacity: 1; transform: translateX(-50%) scale(1.12, .94); }
+  38% { transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; margin-top: -46px; transform: translateX(-50%) scale(1); }
+}
+/* ---------- brass loupe ---------- */
+.loupe {
+  position: absolute; width: 168px; height: 168px; pointer-events: none; z-index: 6;
+  opacity: 0; transform: scale(.86); transition: opacity .16s ease-out, transform .22s cubic-bezier(.2, 1.5, .4, 1);
+}
+.loupe-glass {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; line-height: 0;
+  border: 7px solid #c9973f; outline: 2px solid #7c5a1e; background: #141033;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .6), inset 0 0 0 3px rgba(255, 243, 196, .55);
+}
+.loupe.on { opacity: 1; transform: scale(1); }
+.loupe::after { /* handle, angled down-right like a held loupe */
+  content: ""; position: absolute; right: -16px; bottom: -56px; width: 20px; height: 78px; z-index: -1;
+  background: linear-gradient(90deg, #8a5a3b, #6f4527); border-radius: 10px;
+  transform: rotate(-38deg); box-shadow: 0 6px 14px rgba(0, 0, 0, .45);
+}
+.loupe svg { position: absolute; left: 0; top: 0; max-width: none; }
+.loupe-tag {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  background: rgba(23, 18, 43, .85); color: var(--gold); line-height: 1;
+  font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+  padding: 4px 8px; border-radius: 7px; white-space: nowrap;
+}
 
 /* ---------- ledger (scene select) ---------- */
 .ledger-head { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin: 8px 0 16px; }
@@ -181,8 +228,10 @@ button { font: inherit; cursor: pointer; }
 }
 @keyframes confetti-fall { to { transform: translateY(560px) rotate(620deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) {
-  .ring.found, .ring.pending, .hint-ring, .shake, .float-text { animation: none; }
-  .dusk-fill, .dusk-sun { transition: none; }
+  .ring.found, .ring.pending, .hint-ring, .shake, .float-text,
+  .spark, .dusk-veil, .relight-sweep, .stat.streak .num { animation: none; }
+  .spark { opacity: 0; }
+  .dusk-fill, .dusk-sun, .loupe { transition: none; }
 }
 @media (max-width: 860px) {
   .panels { flex-direction: column; }
