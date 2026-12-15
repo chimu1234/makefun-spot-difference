@@ -11,9 +11,9 @@
 // Pure logic and HTML strings here; board-ui owns the live run and wires
 // the buttons. Mode records ride in the same localStorage save.
 "use strict";
-DL.ENDLESS_START_SECONDS = 210;   // the lantern clock at chain link one
+DL.ENDLESS_START_SECONDS = 240;   // the lantern clock at chain link one
 DL.ENDLESS_BONUS_SECONDS = 60;    // seconds a cleared scene adds
-DL.ENDLESS_CLOCK_CAP = 240;
+DL.ENDLESS_CLOCK_CAP = 270;
 
 // --- Daily Dusk: deterministic date seed ---------------------------------
 DL.dailyKey = function (date) {
@@ -54,7 +54,7 @@ function shuffledOrder(seed) { // mulberry32 + Fisher-Yates, seeded
 }
 // How dark a chain link starts before any find: the dusk deepens across
 // the chain and caps just under half the veil, so link seven onward
-// opens in lantern-light even at 0/7 found.
+// opens in lantern-light even at 0/10 found.
 DL.duskFloorFor = chainCleared => Math.min(.45, chainCleared * .07);
 
 DL.modes = { state: null }; // live endless chain, while one is running
@@ -128,7 +128,7 @@ DL.galleryHtml = function (save, h) {
       ${i === pick.sceneIndex ? `<span class="daily-tag">TODAY'S DAILY</span>` : ""}
       <span class="thumb">${DL.panelSvg(scene, "left", v)}</span>
       <h3>${h.esc(scene.name)}</h3>
-      <span class="meta"><span>7 diffs · ${h.clock(scene.time)} · ${rec.best ? "Best " + rec.best : "Not cleared"}</span>${h.starRow(rec.stars)}</span>
+      <span class="meta"><span>10 diffs · ${h.clock(scene.time)} · ${rec.best ? "Best " + rec.best : "Not cleared"}</span>${h.starRow(rec.stars)}</span>
     </button>`;
   }).join("");
   const dailyRec = dailyDone

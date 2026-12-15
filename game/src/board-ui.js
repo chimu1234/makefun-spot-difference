@@ -40,7 +40,7 @@ function startScene(index, opts) {
     : run.mode === "endless"
     ? "Endless link " + (run.chainCleared + 1) + " — clear it to carry the lantern clock on, +"
       + DL.ENDLESS_BONUS_SECONDS + "s. The dusk starts deeper every link."
-    : "Find 7 differences. Each find dims the light — and raises the pay.";
+    : "Find 10 differences. Each find dims the light — and raises the pay.";
   uiScreen = "play"; renderPlay(); startClock();
 }
 function startDaily() {
@@ -65,13 +65,13 @@ function hudHtml() {
   const mult = DL.multiplier(run), dusk = DL.duskFor(run.found.size, run.bonusDead);
   const duskLab = run.bonusDead ? "RELIT — BONUS DEAD"
     : run.found.size === 0 && run.duskFloor > 0 ? "DUSK DEEPENS"
-    : run.found.size === 0 ? "DAYLIGHT" : run.found.size < 4 ? "DUSK FALLING" : "LANTERN-LIGHT";
+    : run.found.size === 0 ? "DAYLIGHT" : run.found.size < 6 ? "DUSK FALLING" : "LANTERN-LIGHT";
   return `<div class="hud">
     <div class="scene-name"><small>${DL.modeLabel(run)}</small>${esc(scene.name)}</div>
-    <div class="stat"><div class="num" id="found-num">${run.found.size}/7</div><div class="lab">Found</div></div>
+    <div class="stat"><div class="num" id="found-num">${run.found.size}/10</div><div class="lab">Found</div></div>
     <div class="stat remaining"><div class="num" id="remain-num">${DL.remaining(run)}</div><div class="lab">Still hiding</div></div>
-    <div class="stat timer"><div class="num ${run.secondsLeft <= 30 ? "low" : ""}" id="timer-num">${clock(run.secondsLeft)}</div><div class="lab">${run.mode === "endless" ? "Lantern clock" : "Time"}</div></div>
-    ${run.mode === "endless" ? `<div class="stat chain"><div class="num">x${run.chainCleared + 1}</div><div class="lab">Lantern chain</div></div>` : ""}
+    <div class="stat timer"><div class="num ${run.secondsLeft <= 30 ? "low" : ""}" id="timer-num">${clock(run.secondsLeft)}</div><div class="lab">${run.mode === "endless" ? "Clock" : "Time"}</div></div>
+    ${run.mode === "endless" ? `<div class="stat chain"><div class="num">x${run.chainCleared + 1}</div><div class="lab">Chain</div></div>` : ""}
     ${run.streak >= 2 ? `<div class="stat streak"><div class="num">x${run.streak}</div><div class="lab">Streak</div></div>` : ""}
     <div class="stat score"><div class="num">${DL.totalScore(run)}</div><div class="lab">Score</div></div>
     <div class="dusk-meter"><div class="lab"><span>${duskLab}</span><b>next pays x${mult}</b></div>
@@ -226,7 +226,7 @@ function showResults() {
     <h2>${heading}</h2>${stamp}
     <div class="results-panels">
       <div class="panel">${DL.panelSvg(scene, "left", proofView)}<span class="side-label">BEFORE DUSK</span></div>
-      <div class="panel">${DL.panelSvg(scene, "right", proofView)}<span class="side-label">AFTER DUSK · ${run.found.size}/7 FOUND</span></div>
+      <div class="panel">${DL.panelSvg(scene, "right", proofView)}<span class="side-label">AFTER DUSK · ${run.found.size}/10 FOUND</span></div>
     </div>
     ${run.won ? starRow(DL.starsFor(run)) : `<p class="how">${DL.remaining(run)} differences stayed hidden.${endless ? " The chain ends here; the best chain is kept in the gallery." : " The ledger keeps your best; try again."}</p>`}
     <div class="breakdown">${rows}
@@ -314,30 +314,30 @@ function stageShot(n) {
     const diffs = DL.buildDiffs(DL.scenes[sceneIdx]);
     idxs.forEach(i => DL.scoreFind(run, i, diffs[i].kind));
   };
-  if (n === 1) {            // Night Market: 4 found, 3 hiding, next pays x3
+  if (n === 1) {            // Night Market: 6 found, 4 hiding, next pays x3
     startScene(1); stopClock();
-    scoreIdx(1, [0, 1, 2, 3]);
-    run.pending = 4; run.secondsLeft = 96;
-    message = "Three still hiding in lantern-light — name this one right and it pays x3, wrong and it pays half. A hint relights, and the x3 bonus dies.";
+    scoreIdx(1, [0, 1, 2, 3, 4, 5]);
+    run.pending = 6; run.secondsLeft = 96;
+    message = "Four still hiding in lantern-light — name this one right and it pays x3, wrong and it pays half. A hint relights, and the x3 bonus dies.";
     refreshPanels();
-    const d = DL.buildDiffs(DL.scenes[1])[4];
+    const d = DL.buildDiffs(DL.scenes[1])[6];
     DL.showLoupeAt(document.querySelector('.panel[data-side="right"]'),
       Math.max(.14, d.cx / 600 - .17), Math.max(.16, d.cy / 450 - .04));
   } else if (n === 2) {     // the gallery album, mid-campaign with records
     [3, 3, 2, 3, 2, 2, 1, 2, 3, 2, 1, 2, 3, 1].forEach((stars, i) =>
       save.scenes[i] = { stars, best: 900 + stars * 320 + i * 47 });
     const pick = DL.dailyPick();
-    save.daily = { date: pick.date, score: 1740, stars: 3 };
-    save.endlessBest = { chain: 6, score: 8120 };
+    save.daily = { date: pick.date, score: 2242, stars: 3 };
+    save.endlessBest = { chain: 6, score: 9640 };
     showGallery();
   } else if (n === 3) {     // Endless link 5 on the Canal, deep dusk
     DL.modes.state = { kind: "endless", seed: 7, round: 0,
       order: DL.scenes.map((x, i) => i), chainCleared: 4, chainScore: 5210 };
     startScene(12, { mode: "endless", chainCleared: 4, seconds: 74,
       duskFloor: DL.duskFloorFor(4) });
-    stopClock(); scoreIdx(12, [0, 1, 2]);
-    run.pending = 3;
-    message = "Endless link 5 — the dusk started deep and deepens with every find. Four still hiding; name this one right at x2, or hint and lose the bonus.";
+    stopClock(); scoreIdx(12, [0, 1, 2, 3, 4]);
+    run.pending = 5;
+    message = "Endless link 5 — the dusk started deep and deepens with every find. Five still hiding; name this one right at x2, or hint and lose the bonus.";
     refreshPanels();
   } else if (n === 4) {     // Daily Dusk cleared, stamp and breakdown
     const pick = DL.dailyPick("2026-12-16");
@@ -345,7 +345,7 @@ function stageShot(n) {
       save.scenes[i] = { stars, best: 900 + stars * 320 + i * 47 });
     startScene(pick.sceneIndex, { mode: "daily", date: pick.date });
     stopClock();
-    scoreIdx(pick.sceneIndex, [0, 1, 2, 3, 4, 5, 6]);
+    scoreIdx(pick.sceneIndex, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     run.secondsLeft = 71; run.won = true; run.over = true;
     DL.recordResult(save, run); DL.modes.recordDaily(save, run);
     showResults();

@@ -1,6 +1,6 @@
 // dusk-scoring.js — the trade at the heart of Dusk Ledger, and the ledger
 // itself. Every find dims both pictures one notch and raises the stakes:
-// finds 1-2 pay x1, finds 3-4 pay x2, the last three pay x3 in lantern
+// finds 1-3 pay x1, finds 4-6 pay x2, the last four pay x3 in lantern
 // light. A hint relights the scene and reveals one difference, but the
 // dusk bonus dies for the rest of the picture. Naming what changed
 // (missing / extra / moved / recoloured) pays full; a wrong name pays
@@ -19,15 +19,15 @@ DL.HINTS_PER_SCENE = 2;
 // Multiplier for the NEXT find, given how many are already found.
 DL.multiplierFor = function (foundCount, bonusDead) {
   if (bonusDead) return 1;
-  return foundCount >= 4 ? 3 : foundCount >= 2 ? 2 : 1;
+  return foundCount >= 6 ? 3 : foundCount >= 3 ? 2 : 1;
 };
-// How dark the panels are: one notch per find, full dusk at seven.
+// How dark the panels are: one notch per find, full dusk at ten.
 // A spent hint relights to daylight and holds it there.
 DL.duskFor = function (foundCount, bonusDead) {
-  return bonusDead ? 0 : foundCount / 7;
+  return bonusDead ? 0 : foundCount / 10;
 };
 DL.glowFor = function (foundCount, bonusDead) {
-  return bonusDead ? .25 : Math.min(1, foundCount / 5);
+  return bonusDead ? .25 : Math.min(1, foundCount / 7);
 };
 
 // One scene attempt. Pure bookkeeping; board-ui owns clocks and pixels.
@@ -81,7 +81,7 @@ DL.starsFor = function (run) {
   if (!run.won) return 0;
   let stars = 1;
   if (!run.bonusDead && run.typeWrong === 0) stars++;
-  if (DL.totalScore(run) >= 1500) stars++;
+  if (DL.totalScore(run) >= 2000) stars++;
   return stars;
 };
 
