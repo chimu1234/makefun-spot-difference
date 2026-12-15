@@ -1,6 +1,7 @@
 /* Dusk Ledger — a night-desk ledger: deep ink ground, parchment panels,
    lantern gold for everything the player must read at a glance. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #17122b; }
 :root {
   --ink: #17122b; --ink2: #221a40; --paper: #fff6e5; --gold: #ffd166;
   --lantern: #ffb85c; --teal: #2a9d8f; --rose: #ff8fa3; --muted: #b8aed6;
@@ -10,7 +11,7 @@ body {
   color: var(--paper); min-height: 100vh;
   font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
-#app { max-width: 1280px; margin: 0 auto; padding: 14px 16px 20px; }
+#app { max-width: 1420px; margin: 0 auto; padding: 10px 14px 14px; }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -82,20 +83,21 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- HUD ---------- */
 .hud {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   background: rgba(34, 26, 64, .92); border: 1px solid #4a3f78;
-  border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
+  border-radius: 16px; padding: 8px 14px; margin-bottom: 10px;
 }
-.hud .scene-name { font-family: Georgia, serif; font-size: 24px; color: var(--gold); min-width: 128px; }
+.hud .scene-name { font-family: Georgia, serif; font-size: 23px; color: var(--gold); min-width: 118px; }
 .stat.streak .num { color: var(--rose); animation: streak-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes streak-pop { 0% { transform: scale(1.45); } 55% { transform: scale(.92); } 100% { transform: scale(1); } }
 .hud .scene-name small { display: block; font-family: inherit; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
-.stat { text-align: center; min-width: 60px; }
-.stat .num { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat { text-align: center; min-width: 54px; }
+.stat .num { font-size: 36px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat.score .num { color: var(--gold); }
 .stat .lab { font-size: 12px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
 .stat.remaining .num { color: var(--lantern); }
 .stat.timer .num.low { color: #ff5964; animation: ring-pulse .5s ease-in-out infinite alternate; }
-.dusk-meter { flex: 1; min-width: 148px; }
+.dusk-meter { flex: 1; min-width: 132px; }
 .dusk-meter .lab { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
 .dusk-meter .lab { white-space: nowrap; }
 .dusk-meter .lab b { color: var(--lantern); font-size: 14px; letter-spacing: 0; }
@@ -120,11 +122,12 @@ button { font: inherit; cursor: pointer; }
 .hud-btn.hint { border-color: var(--lantern); color: var(--lantern); }
 
 /* ---------- play ---------- */
-.panels { display: flex; gap: 14px; }
+.panels { display: flex; gap: 14px; animation: panels-in .45s cubic-bezier(.2, 1.15, .36, 1) both; }
+@keyframes panels-in { from { opacity: 0; transform: translateY(14px) scale(.992); } to { opacity: 1; transform: none; } }
 .panels .panel { flex: 1; cursor: crosshair; }
 .picker {
-  margin-top: 12px; background: rgba(34, 26, 64, .92); border: 1px solid #4a3f78;
-  border-radius: 16px; padding: 12px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 10px; background: rgba(34, 26, 64, .92); border: 1px solid #4a3f78;
+  border-radius: 16px; padding: 9px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .picker .ask { font-size: 19px; font-weight: 700; }
 .picker .ask small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
@@ -178,20 +181,21 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- ledger (scene select) ---------- */
-.ledger-head { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin: 8px 0 16px; }
-.ledger-head h2 { font-family: Georgia, serif; font-size: 40px; color: var(--gold); }
-.ledger-head .totals { font-size: 18px; color: var(--muted); }
-.ledger-head .totals b { color: var(--paper); font-size: 24px; }
-.ledger-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ledger-head { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; margin: 4px 0 10px; }
+.ledger-head h2 { font-family: Georgia, serif; font-size: 32px; color: var(--gold); }
+.ledger-head .ghost-btn { padding: 7px 16px; font-size: 15px; }
+.ledger-head .totals { font-size: 16px; color: var(--muted); }
+.ledger-head .totals b { color: var(--paper); font-size: 22px; }
+.ledger-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .scene-card, .plate {
   background: var(--ink2); border: 2px solid #4a3f78; border-radius: 16px;
-  padding: 10px; text-align: left; color: var(--paper); position: relative;
+  padding: 7px; text-align: left; color: var(--paper); position: relative; min-width: 0; overflow: hidden;
 }
 .scene-card:hover, .plate:hover { border-color: var(--gold); }
 .scene-card .thumb, .plate .thumb { border-radius: 9px; overflow: hidden; line-height: 0; border: 2px solid #8a6a35; }
 .scene-card .thumb svg, .plate .thumb svg { width: 100%; height: auto; display: block; }
-.scene-card h3, .plate h3 { font-size: 19px; margin: 9px 2px 2px; font-family: Georgia, serif; }
-.scene-card .meta, .plate .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin: 0 2px 2px; }
+.scene-card h3, .plate h3 { font-size: 17px; margin: 6px 2px 1px; font-family: Georgia, serif; }
+.scene-card .meta, .plate .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; margin: 0 2px 1px; white-space: nowrap; }
 .stars { color: var(--gold); font-size: 19px; letter-spacing: 3px; }
 .stars .off { color: #4a3f78; }
 .scene-card .num-badge, .plate .num-badge {
@@ -217,7 +221,7 @@ button { font: inherit; cursor: pointer; }
 .records-strip {
   display: flex; gap: 26px; flex-wrap: wrap; background: rgba(34, 26, 64, .92);
   border: 1px solid #4a3f78; border-radius: 14px; padding: 12px 20px;
-  margin-bottom: 16px; font-size: 16px; color: var(--muted);
+  margin-bottom: 10px; font-size: 15px; color: var(--muted); padding: 9px 18px;
 }
 .records-strip b { color: var(--gold); }
 .plate { position: relative; animation: card-in .5s cubic-bezier(.2, 1.25, .36, 1) both;
@@ -254,12 +258,15 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- results / overlays ---------- */
-.results { max-width: 680px; margin: 26px auto; text-align: center; position: relative; }
-.results h2 { font-family: Georgia, serif; font-size: 48px; color: var(--gold); }
-.results .stars { font-size: 54px; margin: 8px 0 2px; }
+.results { max-width: 980px; margin: 8px auto; text-align: center; position: relative; }
+.results h2 { font-family: Georgia, serif; font-size: 44px; color: var(--gold); }
+.results .stars { font-size: 46px; margin: 4px 0 0; line-height: 1.1; }
+.results-panels { display: flex; gap: 12px; margin: 10px auto 4px; max-width: 840px; }
+.results-panels .panel { flex: 1; }
+.results .breakdown { max-width: 720px; margin-left: auto; margin-right: auto; }
 .breakdown {
   background: var(--ink2); border: 1px solid #4a3f78; border-radius: 18px;
-  padding: 18px 26px; margin: 18px 0 22px; text-align: left; font-size: 19px;
+  padding: 13px 24px; margin: 12px 0 16px; text-align: left; font-size: 18px; position: relative; z-index: 2;
 }
 .breakdown .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #4a3f78; }
 .breakdown .row:last-child { border-bottom: 0; }
@@ -278,13 +285,13 @@ button { font: inherit; cursor: pointer; }
 .overlay .row-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .confetti-bit {
   position: absolute; top: -14px; width: 11px; height: 16px; border-radius: 3px;
-  animation: confetti-fall linear forwards; pointer-events: none;
+  animation: confetti-fall linear forwards; pointer-events: none; z-index: 1; opacity: .75;
 }
 @keyframes confetti-fall { to { transform: translateY(560px) rotate(620deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) {
   .ring.found, .ring.pending, .hint-ring, .shake, .float-text,
   .spark, .dusk-veil, .relight-sweep, .stat.streak .num, .stat.chain .num,
-  .plate, .scene-card, .daily-stamp { animation: none; }
+  .plate, .scene-card, .daily-stamp, .panels { animation: none; }
   .mode-btn { transition: none; }
   .spark { opacity: 0; }
   .dusk-fill, .dusk-sun, .loupe { transition: none; }
