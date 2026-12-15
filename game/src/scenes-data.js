@@ -1,4 +1,5 @@
-// scenes-data.js — the twelve pictures of Dusk Ledger, hand-placed.
+// scenes-data.js — the first twelve pictures of Dusk Ledger, hand-placed
+// (the finale gallery, scenes 13-16, lives in scenes-finale.js).
 // Object: [painter, x, y, scale, colour, flip?, tag?] in the 600x450 panel.
 // A tag names an object a difference acts on. Difference kinds are stated
 // as the player sees them, right picture against left:

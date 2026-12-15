@@ -1,4 +1,4 @@
-// backdrops.js — the twelve stage sets behind the objects: sky gradient,
+// backdrops.js — the sixteen stage sets behind the objects: sky gradient,
 // a far silhouette layer and a ground plane per scene, all drawn in the
 // panel's 600x450 space. Backdrops never carry differences; they give each
 // scene its place and its light so the two panels read as one picture.
@@ -231,6 +231,50 @@ DL.backdrops = {
       + roof + R(0, 322, W, 12, DL.shade(s.ground, 1.2))
       + speckle(109, 338, 444, 60, "rgba(255,233,168,OP)", .3)
       + stringLights(108, 30, 13, 1) + foreground("rgba(16,12,38,.45)");
+  },
+  canal(s) { // finale: far bank skyline, an arched bridge, lantern water
+    const bridge = PATH("M96,326 Q300,232 504,326 L504,350 Q300,262 96,350 Z", DL.shade(s.far, .78))
+      + R(150, 322, 14, 42, DL.shade(s.far, .78)) + R(436, 322, 14, 42, DL.shade(s.far, .78))
+      + PATH("M96,326 Q300,232 504,326", "none")
+        .replace('fill="none"', `fill="none" stroke="${DL.shade(s.far, 1.5)}" stroke-width="7" stroke-linecap="round"`);
+    return skyline(DL.shade(s.far, 1.55), 306, 23) + skyline(s.far, 312, 31)
+      + waves(318, s.ground) + speckle(113, 326, 420, 70, "rgba(255,217,138,OP)", .5)
+      + bridge + planks(424, "#5a4632", "#46351f")
+      + stringLights(118, 30, 13, 2) + foreground("rgba(10,32,44,.42)");
+  },
+  desert(s) { // finale: mesas behind the tents, dunes in front
+    return R(36, 214, 128, 64, DL.shade(s.far, 1.18)) + R(58, 196, 84, 22, DL.shade(s.far, 1.3))
+      + R(448, 200, 116, 78, DL.shade(s.far, 1.1)) + R(472, 182, 70, 22, DL.shade(s.far, 1.24))
+      + hills(DL.shade(s.far, 1.35), 312, [[300, 216], [560, 232]])
+      + PATH("M0,318 Q200,282 420,314 Q540,330 600,312 L600,450 L0,450 Z", s.ground)
+      + PATH("M0,392 Q220,352 600,398 L600,450 L0,450 Z", DL.shade(s.ground, .88))
+      + speckle(127, 330, 444, 80, "rgba(150,90,40,OP)", .35)
+      + foreground("rgba(120,64,36,.32)");
+  },
+  arcade(s) { // finale: shop arches with awnings over wet stone
+    let row = R(0, 128, W, 216, DL.shade(s.far, 1.22));
+    const awn = ["#c94f6d", "#2a9d8f", "#e9c46a", "#7b6fd6", "#e76f51"];
+    for (let i = 0; i < 5; i++) {
+      const x = 14 + i * 118;
+      row += PATH(`M${x},344 L${x},212 A52,52 0 0,1 ${x + 104},212 L${x + 104},344 L${x + 88},344 L${x + 88},218 A36,36 0 0,0 ${x + 16},218 L${x + 16},344 Z`, s.far)
+        + R(x + 24, 252, 56, 62, "rgba(255,233,168,.8)", 4)
+        + P(`${x + 8},252 ${x + 96},252 ${x + 84},228 ${x + 20},228`, awn[i]);
+    }
+    return row + planks(344, s.ground, DL.shade(s.ground, .74))
+      + speckle(131, 352, 444, 90, "rgba(255,246,229,OP)", .4)
+      + stringLights(86, 24, 12, 1) + foreground("rgba(24,26,48,.42)");
+  },
+  grove(s) { // finale: canopy silhouettes and a drift of fireflies
+    let canopy = "";
+    [[30, 60, 92], [120, 26, 70], [480, 30, 76], [572, 72, 96]].forEach(([x, y, r]) => {
+      canopy += C(x, y, r, DL.shade(s.far, .82)) + C(x + r * .5, y + r * .42, r * .62, s.far);
+    });
+    return hills(DL.shade(s.far, 1.3), 330, [[220, 220], [500, 204]])
+      + PATH("M0,336 Q240,306 600,340 L600,450 L0,450 Z", s.ground)
+      + PATH("M238,450 Q292,378 330,340 L372,340 Q330,392 330,450 Z", DL.shade(s.ground, 1.3))
+      + speckle(137, 340, 444, 60, "rgba(10,40,24,OP)", .35)
+      + speckle(139, 110, 420, 110, "rgba(255,217,138,OP)", .85) // fireflies
+      + canopy + foreground("rgba(6,26,18,.5)");
   },
 };
 DL.backdropSvg = function (scene, uid) {
