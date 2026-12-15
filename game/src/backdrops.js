@@ -14,7 +14,7 @@ function sky(scene, uid) {
     + `<stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb85c" stop-opacity=".45"/>`
     + `<stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>`
     + `<radialGradient id="vig${uid}" cx=".5" cy=".42" r=".85">`
-    + `<stop offset=".62" stop-color="#141033" stop-opacity="0"/><stop offset="1" stop-color="#141033" stop-opacity=".34"/></radialGradient>`
+    + `<stop offset=".62" stop-color="#141033" stop-opacity="0"/><stop offset="1" stop-color="#141033" stop-opacity=".22"/></radialGradient>`
     + `<linearGradient id="sweep${uid}" x1="0" x2="1">`
     + `<stop offset="0" stop-color="#ffd98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".5"/>`
     + `<stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>`
@@ -116,8 +116,10 @@ DL.backdrops = {
         + C(x + 38, 262, 11, "#e9c46a") + C(x + 62, 266, 9, "#ff8fa3") + R(x + 78, 252, 16, 22, "#7b6fd6", 3)
         + R(x + 30, 282, 60, 8, "rgba(255,217,138,.5)", 4);
     }
-    return hills(DL.shade(s.far, 1.35), 196, [[260, 108], [540, 128]])
+    return skyline(DL.shade(s.far, 1.5), 214, 41)
+      + hills(DL.shade(s.far, 1.35), 196, [[260, 108], [540, 128]])
       + hills(s.far, 210, [[160, 120], [430, 100]]) + stalls
+      + speckle(149, 40, 150, 46, "rgba(255,246,229,OP)", .8)
       + planks(300, s.ground, DL.shade(s.ground, .78))
       + speckle(97, 306, 444, 70, "rgba(255,233,168,OP)", .35)
       + stringLights(96, 34, 13, 0) + stringLights(150, 26, 11, 2)
@@ -238,7 +240,8 @@ DL.backdrops = {
       + PATH("M96,326 Q300,232 504,326", "none")
         .replace('fill="none"', `fill="none" stroke="${DL.shade(s.far, 1.5)}" stroke-width="7" stroke-linecap="round"`);
     return skyline(DL.shade(s.far, 1.55), 306, 23) + skyline(s.far, 312, 31)
-      + waves(318, s.ground) + speckle(113, 326, 420, 70, "rgba(255,217,138,OP)", .5)
+      + waves(318, s.ground) + speckle(113, 326, 420, 130, "rgba(255,217,138,OP)", .75)
+      + speckle(151, 36, 150, 42, "rgba(255,246,229,OP)", .8)
       + bridge + planks(424, "#5a4632", "#46351f")
       + stringLights(118, 30, 13, 2) + foreground("rgba(10,32,44,.42)");
   },

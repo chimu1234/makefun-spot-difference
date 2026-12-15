@@ -74,12 +74,12 @@ DL.panelSvg = function (scene, side, view) {
   // Whole picture under one brush-edge displacement: hand-painted wobble.
   let svg = `<g filter="url(#brush${uid})">` + DL.backdropSvg(scene, uid) + objs.map(DL.objectSvg).join("") + "</g>";
   if (view.dusk > 0) // animated veil: each find visibly dims both pictures
-    svg += `<rect class="dusk-veil" width="600" height="450" fill="#141033" style="--veil:${(view.dusk * .52).toFixed(3)}"/>`;
+    svg += `<rect class="dusk-veil" width="600" height="450" fill="#141033" style="--veil:${(view.dusk * .40).toFixed(3)}"/>`;
   if (view.sweep) // hint relight: a band of lantern light sweeps the panel
     svg += `<rect class="relight-sweep" x="-320" width="320" height="450" fill="url(#sweep${uid})"/>`;
   if (view.glow > 0) { // lanterns take over the light the dusk took
     objs.filter(o => o[0] === "lamp").forEach(o => {
-      svg += `<circle cx="${o[1]}" cy="${o[2] - 68 * o[3]}" r="${105 * o[3]}" fill="url(#glow${uid})" opacity="${view.glow.toFixed(3)}"/>`;
+      svg += `<circle cx="${o[1]}" cy="${o[2] - 68 * o[3]}" r="${128 * o[3]}" fill="url(#glow${uid})" opacity="${Math.min(1, view.glow * 1.15).toFixed(3)}"/>`;
     });
   }
   const diffs = DL.buildDiffs(scene);

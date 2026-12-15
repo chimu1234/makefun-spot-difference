@@ -73,6 +73,7 @@ function hudHtml() {
     <div class="stat timer"><div class="num ${run.secondsLeft <= 30 ? "low" : ""}" id="timer-num">${clock(run.secondsLeft)}</div><div class="lab">${run.mode === "endless" ? "Lantern clock" : "Time"}</div></div>
     ${run.mode === "endless" ? `<div class="stat chain"><div class="num">x${run.chainCleared + 1}</div><div class="lab">Lantern chain</div></div>` : ""}
     ${run.streak >= 2 ? `<div class="stat streak"><div class="num">x${run.streak}</div><div class="lab">Streak</div></div>` : ""}
+    <div class="stat score"><div class="num">${DL.totalScore(run)}</div><div class="lab">Score</div></div>
     <div class="dusk-meter"><div class="lab"><span>${duskLab}</span><b>next pays x${mult}</b></div>
       <div class="dusk-track"><div class="dusk-fill" style="transform:scaleX(${dusk})"></div>
       <div class="dusk-sun" style="left:${8 + dusk * 84}%"></div></div></div>
@@ -219,8 +220,14 @@ function showResults() {
     : daily && run.won ? `<button class="big-btn" id="next">See the gallery</button>`
     : run.won && !last ? `<button class="big-btn" id="next">Next scene</button>`
     : run.won && last ? `<button class="big-btn" id="next">Close the ledger</button>` : "";
+  const proofView = { dusk: 0, glow: .55, found: run.found, pending: -1,
+    hint: null, cursor: null, sweep: false, uid: "r" };
   app.innerHTML = `<section class="results" id="results">
     <h2>${heading}</h2>${stamp}
+    <div class="results-panels">
+      <div class="panel">${DL.panelSvg(scene, "left", proofView)}<span class="side-label">BEFORE DUSK</span></div>
+      <div class="panel">${DL.panelSvg(scene, "right", proofView)}<span class="side-label">AFTER DUSK · ${run.found.size}/7 FOUND</span></div>
+    </div>
     ${run.won ? starRow(DL.starsFor(run)) : `<p class="how">${DL.remaining(run)} differences stayed hidden.${endless ? " The chain ends here; the best chain is kept in the gallery." : " The ledger keeps your best; try again."}</p>`}
     <div class="breakdown">${rows}
       <div class="row total"><span>Scene score</span><span>${DL.totalScore(run)}</span></div>
@@ -307,14 +314,15 @@ function stageShot(n) {
     const diffs = DL.buildDiffs(DL.scenes[sceneIdx]);
     idxs.forEach(i => DL.scoreFind(run, i, diffs[i].kind));
   };
-  if (n === 1) {            // Night Market: 6 found, last one pending at x3
+  if (n === 1) {            // Night Market: 4 found, 3 hiding, next pays x3
     startScene(1); stopClock();
-    scoreIdx(1, [0, 1, 2, 3, 5, 6]);
-    run.pending = 4; run.secondsLeft = 58;
-    message = "Last one hiding in lantern-light — name it right and it pays x3, wrong and it pays half.";
+    scoreIdx(1, [0, 1, 2, 3]);
+    run.pending = 4; run.secondsLeft = 96;
+    message = "Three still hiding in lantern-light — name this one right and it pays x3, wrong and it pays half. A hint relights, and the x3 bonus dies.";
     refreshPanels();
     const d = DL.buildDiffs(DL.scenes[1])[4];
-    DL.showLoupeAt(document.querySelector('.panel[data-side="right"]'), d.cx / 600, d.cy / 450);
+    DL.showLoupeAt(document.querySelector('.panel[data-side="right"]'),
+      Math.max(.14, d.cx / 600 - .17), Math.max(.16, d.cy / 450 - .04));
   } else if (n === 2) {     // the gallery album, mid-campaign with records
     [3, 3, 2, 3, 2, 2, 1, 2, 3, 2, 1, 2, 3, 1].forEach((stars, i) =>
       save.scenes[i] = { stars, best: 900 + stars * 320 + i * 47 });
@@ -322,13 +330,14 @@ function stageShot(n) {
     save.daily = { date: pick.date, score: 1740, stars: 3 };
     save.endlessBest = { chain: 6, score: 8120 };
     showGallery();
-  } else if (n === 3) {     // Endless link 5 in the Firefly Grove, deep dusk
+  } else if (n === 3) {     // Endless link 5 on the Canal, deep dusk
     DL.modes.state = { kind: "endless", seed: 7, round: 0,
       order: DL.scenes.map((x, i) => i), chainCleared: 4, chainScore: 5210 };
-    startScene(15, { mode: "endless", chainCleared: 4, seconds: 74,
+    startScene(12, { mode: "endless", chainCleared: 4, seconds: 74,
       duskFloor: DL.duskFloorFor(4) });
-    stopClock(); scoreIdx(15, [0, 1, 2, 3, 4]);
-    message = "Endless link 5 — the dusk started deep and deepens with every find. Two still hiding at x3.";
+    stopClock(); scoreIdx(12, [0, 1, 2]);
+    run.pending = 3;
+    message = "Endless link 5 — the dusk started deep and deepens with every find. Four still hiding; name this one right at x2, or hint and lose the bonus.";
     refreshPanels();
   } else if (n === 4) {     // Daily Dusk cleared, stamp and breakdown
     const pick = DL.dailyPick("2026-12-16");

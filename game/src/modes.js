@@ -128,9 +128,7 @@ DL.galleryHtml = function (save, h) {
       ${i === pick.sceneIndex ? `<span class="daily-tag">TODAY'S DAILY</span>` : ""}
       <span class="thumb">${DL.panelSvg(scene, "left", v)}</span>
       <h3>${h.esc(scene.name)}</h3>
-      <span class="meta"><span>7 differences · ${h.clock(scene.time)}</span>${h.starRow(rec.stars)}</span>
-      <span class="meta"><span>${rec.best ? "Best " + rec.best : "Not cleared yet"}</span>
-      <span>${i >= 12 ? "Finale gallery" : i < 4 ? "Dusk falls gently" : i < 8 ? "Dusk deepens" : "Lantern-light"}</span></span>
+      <span class="meta"><span>7 diffs · ${h.clock(scene.time)} · ${rec.best ? "Best " + rec.best : "Not cleared"}</span>${h.starRow(rec.stars)}</span>
     </button>`;
   }).join("");
   const dailyRec = dailyDone
