@@ -83,22 +83,22 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- HUD ---------- */
 .hud {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   background: rgba(34, 26, 64, .92); border: 1px solid #4a3f78;
   border-radius: 16px; padding: 8px 14px; margin-bottom: 10px;
 }
-.hud .scene-name { font-family: Georgia, serif; font-size: 23px; color: var(--gold); min-width: 118px; }
+.hud .scene-name { font-family: Georgia, serif; font-size: 23px; color: var(--gold); min-width: 104px; }
 .stat.streak .num { color: var(--rose); animation: streak-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes streak-pop { 0% { transform: scale(1.45); } 55% { transform: scale(.92); } 100% { transform: scale(1); } }
 .hud .scene-name small { display: block; font-family: inherit; font-size: 13px; color: var(--muted); letter-spacing: 2px; }
-.stat { text-align: center; min-width: 54px; }
+.stat { text-align: center; min-width: 48px; }
 .stat .num { font-size: 36px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat.score .num { color: var(--gold); }
 .stat .lab { font-size: 12px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
 .stat.remaining .num { color: var(--lantern); }
 .stat.timer .num.low { color: #ff5964; animation: ring-pulse .5s ease-in-out infinite alternate; }
 .dusk-meter { flex: 1; min-width: 132px; }
-.dusk-meter .lab { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+.dusk-meter .lab { font-size: 11px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
 .dusk-meter .lab { white-space: nowrap; }
 .dusk-meter .lab b { color: var(--lantern); font-size: 14px; letter-spacing: 0; }
 .dusk-track {
