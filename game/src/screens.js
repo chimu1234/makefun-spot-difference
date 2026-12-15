@@ -13,7 +13,7 @@ function showTitle() {
   const totals = DL.campaignTotals(save);
   app.innerHTML = `<section class="title-screen">
     <h1>DUSK LEDGER</h1>
-    <p class="tagline">Every difference you find dims both pictures one notch, so the last of 7
+    <p class="tagline">Every difference you find dims both pictures one notch, so the last of 10
       hides in lantern-light and <b>pays triple</b> — spend a hint to relight the scene,
       and the dusk bonus dies.</p>
     <p class="how">Click a difference in either picture, then name what changed:
@@ -73,7 +73,7 @@ function showLedger() {
       <span class="num-badge">${i + 1}</span>
       <span class="thumb">${DL.panelSvg(scene, "left", v)}</span>
       <h3>${esc(scene.name)}</h3>
-      <span class="meta"><span>7 differences · ${clock(scene.time)}</span>${starRow(rec.stars)}</span>
+      <span class="meta"><span>10 differences · ${clock(scene.time)}</span>${starRow(rec.stars)}</span>
       <span class="meta"><span>${rec.best ? "Best " + rec.best : "Not cleared yet"}</span>
       <span>${i >= 12 ? "Finale gallery" : i < 4 ? "Dusk falls gently" : i < 8 ? "Dusk deepens" : "Lantern-light"}</span></span>
     </button>`;

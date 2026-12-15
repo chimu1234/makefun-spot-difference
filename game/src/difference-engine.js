@@ -30,7 +30,7 @@ DL.buildDiffs = function (scene) {
 };
 
 // The object list for one side: left is the table as written; right has
-// the seven changes applied. Painter order is by base line, both sides.
+// the ten changes applied. Painter order is by base line, both sides.
 DL.sideObjects = function (scene, side) {
   let objs = scene.objects.slice();
   if (side === "right") {
