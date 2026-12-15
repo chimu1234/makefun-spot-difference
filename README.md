@@ -1,4 +1,4 @@
-# DUSK LEDGER: every find dims both pictures, so the last of 7 hides in lantern-light and pays triple — a hint relights and kills the bonus. 16 scenes, 112 differences, Daily Dusk, Endless Lanterns chain, gallery album.
+# DUSK LEDGER: every find dims both pictures, last of 7 pays triple in lantern-light; a hint relights, bonus dies. 16 scenes, 112 differences, 434 objects, Daily + Endless + album.
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/chimu1234/makefun-spot-difference/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard)
@@ -50,9 +50,9 @@ Headless Chromium over the DevTools protocol, real mouse clicks and key events, 
 
 ## Screenshots
 
-1. Night Market, last find: 6/7 found, 1 still hiding at x3 in lantern-light, streak x6, the brass loupe raised over the recoloured balloon awaiting its name, hint tradeoff in the HUD.
-2. The Gallery album: 16 plates with stars and cleared stamps, 14/16 cleared, daily and endless records on the strip.
-3. Endless Lanterns link 5 in the Firefly Grove: 5/7 found, 2 hiding at x3, lantern clock and chain x5 in the HUD, dusk started deep.
-4. Daily Dusk cleared: Winter Village with the dated stamp, score breakdown, dusk bonus kept alive, best streak x7.
+1. Night Market at the decision peak: 4/7 found, 3 still hiding, next find pays x3 in lantern-light, streak x4, score 600, the brass loupe raised beside the pending difference, hint tradeoff labelled in the HUD and message line.
+2. The Gallery album: all 16 plates in frame with stars and cleared stamps, 14/16 cleared, 30/48 stars, daily and endless records on the strip.
+3. Endless Lanterns link 5 on Canal Lanterns: 3/7 found, 4 still hiding, lantern clock 1:14, chain x5, dusk started deep and deepening.
+4. Daily Dusk cleared: Winter Village before/after panels with all 7 rings, dated stamp, score breakdown, dusk bonus kept alive, best streak x7.
 
 MIT licensed. Original art, names and sounds; no network requests; no build step.
