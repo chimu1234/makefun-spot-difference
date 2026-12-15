@@ -185,6 +185,49 @@ DL.painters = {
     }
     return spokes + `<circle cx="0" cy="0" r="34" fill="none" stroke="${c}" stroke-width="6"/>` + C(0, 0, 8, DL.shade(c, .65));
   },
+  jar(c) { // pantry jar with a cork and a painted label
+    return E(0, 2, 22, 5, "rgba(43,33,53,.25)") + PATH("M-18,-6 Q-22,-40 -10,-48 L10,-48 Q22,-40 18,-6 Q0,2 -18,-6", c)
+      + R(-11, -58, 22, 12, "#c9a37e", 3) + E(0, -28, 11, 13, "#fff6e5")
+      + P("0,-38 4,-28 0,-19 -4,-28", DL.shade(c, .7)) + PATH("M-14,-44 Q-17,-24 -13,-10", "none")
+        .replace('fill="none"', `fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round"`);
+  },
+  crate(c) { // slatted market crate, fruit peeking over the rim
+    return E(0, 2, 32, 6, "rgba(43,33,53,.25)") + C(-16, -44, 10, "#ff5964") + C(2, -50, 11, "#fb8500") + C(18, -43, 9, "#ffd166")
+      + R(-30, -42, 60, 42, c, 3) + R(-30, -42, 60, 9, DL.shade(c, 1.25), 3)
+      + L(-30, -22, 30, -22, DL.shade(c, .68), 4) + L(-12, -42, -12, 0, DL.shade(c, .78), 4) + L(12, -42, 12, 0, DL.shade(c, .78), 4);
+  },
+  plant(c) { // potted plant, leaves at uneven heights
+    return E(0, 2, 22, 5, "rgba(43,33,53,.25)") + PATH("M-18,-26 L18,-26 L13,0 L-13,0 Z", "#b85c38")
+      + R(-20, -32, 40, 9, "#9c4a2d", 3)
+      + PATH("M0,-30 Q-26,-52 -30,-74 Q-8,-66 0,-44 Q4,-72 22,-84 Q26,-56 8,-38 Q24,-52 34,-48 Q24,-30 0,-30", c)
+      + L(0, -30, -18, -62, DL.shade(c, .7), 3) + L(0, -30, 14, -70, DL.shade(c, .7), 3);
+  },
+  teapot(c) {
+    return E(0, 2, 26, 5, "rgba(43,33,53,.25)") + E(0, -20, 26, 20, c)
+      + PATH("M-24,-26 Q-42,-34 -40,-16 Q-30,-12 -23,-16 Z", DL.shade(c, .82))
+      + PATH("M24,-30 Q42,-26 36,-12 Q30,-4 22,-8", "none").replace('fill="none"', `fill="none" stroke="${DL.shade(c, .82)}" stroke-width="6" stroke-linecap="round"`)
+      + R(-12, -44, 24, 7, DL.shade(c, .7), 3) + C(0, -48, 5, "#ffd166")
+      + E(-8, -26, 8, 5, "rgba(255,255,255,.4)")
+      + PATH("M-6,-56 Q-10,-64 -6,-72 M8,-56 Q4,-64 8,-72", "none")
+        .replace('fill="none"', `fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3.5" stroke-linecap="round"`);
+  },
+  lantern(c) { // round paper lantern, ribbed, tassel below (floats)
+    let ribs = "";
+    for (const dx of [-16, -8, 0, 8, 16])
+      ribs += PATH(`M${dx},-38 Q${dx * 1.7},-8 ${dx},22`, "none")
+        .replace('fill="none"', `fill="none" stroke="${DL.shade(c, .72)}" stroke-width="2.5"`);
+    return L(0, -58, 0, -40, INK, 2.5) + E(0, -8, 27, 31, c) + ribs
+      + R(-9, -42, 18, 7, "#8a5a3b", 2) + R(-9, 20, 18, 7, "#8a5a3b", 2)
+      + C(0, -8, 9, "rgba(255,243,196,.85)")
+      + L(-5, 27, -7, 44, "#c94f6d", 3) + L(0, 27, 0, 48, "#c94f6d", 3) + L(5, 27, 7, 44, "#c94f6d", 3);
+  },
+  guitar(c) { // leaning stage guitar
+    return E(0, 2, 24, 5, "rgba(43,33,53,.25)")
+      + PATH("M-6,-88 L8,-92 L14,-40 Q34,-30 30,-8 Q24,4 0,4 Q-28,2 -28,-18 Q-28,-34 -10,-40 Z", c)
+      + C(2, -24, 10, INK) + R(-4, -90, 7, 52, DL.shade(c, .55))
+      + P("-8,-92 10,-96 12,-84 -4,-82", DL.shade(c, .7))
+      + L(0, -86, 2, -14, "rgba(255,246,229,.7)", 1.6);
+  },
   train(c) {
     return R(-52, -40, 78, 34, c, 6) + R(26, -52, 26, 46, DL.shade(c, .8), 6)
       + R(-44, -34, 14, 14, "#ffe9a8", 3) + R(-24, -34, 14, 14, "#ffe9a8", 3) + R(-4, -34, 14, 14, "#ffe9a8", 3)
@@ -194,8 +237,43 @@ DL.painters = {
       + C(43, -72, 7, "rgba(255,255,255,.85)") + C(52, -84, 9, "rgba(255,255,255,.7)");
   },
 };
+// Texture pass: a second, painterly layer over the flat shapes — fur
+// stripes, wood grain, shine, stitching — so objects read as painted,
+// not stamped. Derived from the same main colour; identical both sides.
+function detail(type, c) {
+  const dk = DL.shade(c, .68), lt = "rgba(255,255,255,.45)";
+  const stroke = (d, s, w) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+  switch (type) {
+    case "cat": return stroke("M-8,-26 q4,4 0,9 M2,-28 q4,4 0,9", dk, 3) + stroke("M24,-28 l10,-3 M24,-24 l10,1", "rgba(43,33,53,.5)", 1.8);
+    case "house": return stroke("M-26,-32 h52 M-26,-18 h52", "rgba(43,33,53,.16)", 3) + E(-14, -52, 12, 4, lt);
+    case "tree": return C(-12, -64, 3, lt) + C(14, -56, 3, dk) + C(4, -44, 3, lt) + C(-20, -44, 2.6, dk);
+    case "pine": return stroke("M-14,-30 l10,6 M14,-30 l-10,6 M-10,-52 l8,5 M10,-52 l-8,5", "rgba(255,255,255,.35)", 3);
+    case "lamp": return stroke("M-11,-68 h22 M0,-82 v26", "rgba(43,33,53,.35)", 2.5) + C(0, -68, 10, "rgba(255,243,196,.5)");
+    case "boat": return stroke("M-30,-6 q10,6 20,0 q10,-6 20,0 q10,6 20,0", "rgba(255,255,255,.55)", 3) + C(-16, -16, 3, "#fff6e5") + C(14, -16, 3, "#fff6e5");
+    case "balloon": return E(-9, -48, 6, 12, lt) + stroke("M0,-62 q10,28 0,54", dk, 2.5);
+    case "cup": return stroke("M-18,-26 h36", "rgba(255,255,255,.5)", 3.5) + E(0, 0, 24, 4, "rgba(43,33,53,.3)");
+    case "book": return stroke("M-6,-18 h22", "rgba(255,246,229,.65)", 3) + C(-19, -46, 2.4, "#ffd166") + C(-19, -8, 2.4, "#ffd166");
+    case "bench": return stroke("M-30,-30 h60 M-30,-16 h60", "rgba(43,33,53,.3)", 2.5);
+    case "flower": return C(0, -46, 3.4, dk) + C(-4, -50, 1.8, "#fff6e5") + C(5, -42, 1.8, "#fff6e5");
+    case "tower": return stroke("M-15,-64 h30 M-16,-30 h32", "rgba(43,33,53,.25)", 3.5);
+    case "tent": return stroke("M-30,-8 L0,-50 L30,-8", "rgba(255,255,255,.4)", 3);
+    case "umbrella": return stroke("M0,-62 L-24,-30 M0,-62 L24,-30", "rgba(255,255,255,.45)", 3);
+    case "sign": return stroke("M-24,-56 h48", "rgba(255,246,229,.5)", 3);
+    case "train": return stroke("M-50,-14 h100", "rgba(255,246,229,.55)", 4) + C(-20, -24, 3, lt);
+    case "bird": return stroke("M-2,-6 q8,-6 14,-2", "rgba(255,255,255,.5)", 3);
+    case "kite": return stroke("M0,-38 V30 M-24,-8 H24", "rgba(255,255,255,.45)", 2.5);
+    case "mushroom": return stroke("M-24,-26 q24,8 48,0", "rgba(43,33,53,.25)", 3);
+    case "snowman": return stroke("M-12,-34 q12,6 24,0", "rgba(201,79,109,.7)", 3);
+    default: return "";
+  }
+}
 DL.objectSvg = function (obj) {
   // obj: [type, x, y, scale, colour, flip?]
   const flip = obj[5] ? -1 : 1;
-  return `<g transform="translate(${obj[1]} ${obj[2]}) scale(${obj[3] * flip} ${obj[3]})">${DL.painters[obj[0]](obj[4])}</g>`;
+  // Deterministic hand-placed jitter: same object, same tilt both sides.
+  let h = 0; const key = obj[0] + obj[1] + ":" + obj[2];
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
+  const tilt = ((h % 25) - 12) / 10, grow = .98 + (h % 6) / 100;
+  return `<g transform="translate(${obj[1]} ${obj[2]}) rotate(${tilt}) scale(${obj[3] * grow * flip} ${obj[3] * grow})">`
+    + DL.painters[obj[0]](obj[4]) + detail(obj[0], obj[4]) + "</g>";
 };

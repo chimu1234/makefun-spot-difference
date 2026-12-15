@@ -3,7 +3,7 @@
 // the same functions draw the game, the ledger thumbnails and the
 // headless verification that left and right differ only where they should.
 "use strict";
-const FLOATING = { bird: 1, cloud: 1, sun: 1, moon: 1, star: 1, balloon: 1, kite: 1, fish: 1, crab: 1, wheel: 1 };
+const FLOATING = { bird: 1, cloud: 1, sun: 1, moon: 1, star: 1, balloon: 1, kite: 1, fish: 1, crab: 1, wheel: 1, lantern: 1 };
 
 // Where a click counts: the object's visual centre and a generous radius
 // (never under 34 panel units, so no difference is a pixel hunt).
@@ -53,7 +53,13 @@ DL.sideObjects = function (scene, side) {
 };
 
 function ring(cx, cy, r, cls) {
-  return `<g class="ring ${cls}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffd166" stroke-width="6"/>`
+  let sparks = "";
+  if (cls === "found") for (let i = 0; i < 7; i++) {
+    const a = i * Math.PI * 2 / 7 + .4;
+    sparks += `<circle class="spark" cx="${cx}" cy="${cy}" r="4.5" fill="${i % 2 ? "#ffb85c" : "#fff3c4"}" `
+      + `style="--dx:${Math.round(Math.cos(a) * (r + 26))}px;--dy:${Math.round(Math.sin(a) * (r + 26))}px"/>`;
+  }
+  return `<g class="ring ${cls}">${sparks}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ffd166" stroke-width="6"/>`
     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff6e5" stroke-width="2" stroke-dasharray="7 9"/>`
     + `<circle cx="${cx + r * .72}" cy="${cy - r * .72}" r="13" fill="#2a9d8f" stroke="#fff6e5" stroke-width="3"/>`
     + `<path d="M${cx + r * .72 - 6},${cy - r * .72} l4,5 l8,-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>`;
@@ -65,8 +71,12 @@ function ring(cx, cy, r, cls) {
 DL.panelSvg = function (scene, side, view) {
   const uid = view.uid + side;
   const objs = DL.sideObjects(scene, side);
-  let svg = DL.backdropSvg(scene, uid) + objs.map(DL.objectSvg).join("");
-  if (view.dusk > 0) svg += `<rect width="600" height="450" fill="#141033" opacity="${(view.dusk * .52).toFixed(3)}"/>`;
+  // Whole picture under one brush-edge displacement: hand-painted wobble.
+  let svg = `<g filter="url(#brush${uid})">` + DL.backdropSvg(scene, uid) + objs.map(DL.objectSvg).join("") + "</g>";
+  if (view.dusk > 0) // animated veil: each find visibly dims both pictures
+    svg += `<rect class="dusk-veil" width="600" height="450" fill="#141033" style="--veil:${(view.dusk * .52).toFixed(3)}"/>`;
+  if (view.sweep) // hint relight: a band of lantern light sweeps the panel
+    svg += `<rect class="relight-sweep" x="-320" width="320" height="450" fill="url(#sweep${uid})"/>`;
   if (view.glow > 0) { // lanterns take over the light the dusk took
     objs.filter(o => o[0] === "lamp").forEach(o => {
       svg += `<circle cx="${o[1]}" cy="${o[2] - 68 * o[3]}" r="${105 * o[3]}" fill="url(#glow${uid})" opacity="${view.glow.toFixed(3)}"/>`;
@@ -79,6 +89,7 @@ DL.panelSvg = function (scene, side, view) {
     if (view.hint === i)
       svg += `<circle class="hint-ring" cx="${d.cx}" cy="${d.cy}" r="${d.r + 14}" fill="none" stroke="#ffb85c" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/>`;
   });
+  svg += `<rect width="600" height="450" fill="url(#vig${uid})" pointer-events="none"/>`;
   if (view.cursor)
     svg += `<g class="cursor"><circle cx="${view.cursor.x}" cy="${view.cursor.y}" r="30" fill="rgba(255,246,229,.14)" stroke="#fff6e5" stroke-width="3"/>`
       + `<circle cx="${view.cursor.x}" cy="${view.cursor.y}" r="3.5" fill="#ffd166"/></g>`;

@@ -6,7 +6,7 @@ const app = document.getElementById("app");
 const save = DL.loadSave();
 DL.soundOn = !save.muted;
 let run = null, timerId = null, lastTick = 0, paused = false;
-let cursor = null, hintIdx = null, message = "", uiScreen = "title";
+let cursor = null, hintIdx = null, message = "", uiScreen = "title", sweep = false;
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const clock = sec => Math.floor(Math.max(0, sec) / 60) + ":" + String(Math.floor(Math.max(0, sec) % 60)).padStart(2, "0");
 const starRow = n => `<span class="stars">${"★".repeat(n)}<span class="off">${"★".repeat(3 - n)}</span></span>`;
@@ -15,7 +15,7 @@ function view() {
   return {
     dusk: DL.duskFor(run.found.size, run.bonusDead),
     glow: DL.glowFor(run.found.size, run.bonusDead),
-    found: run.found, pending: run.pending, hint: hintIdx, cursor, uid: "p",
+    found: run.found, pending: run.pending, hint: hintIdx, cursor, sweep, uid: "p",
   };
 }
 function panelHtml(side) {
@@ -37,12 +37,15 @@ function showTitle() {
       and the dusk bonus dies.</p>
     <p class="how">Click a difference in either picture, then name what changed:
       missing, extra, moved or recoloured. Right name, full points; wrong name, half.
-      A wrong click costs 5 seconds. Keys: arrows + Enter mark, 1–4 name, H hint, Esc pause.</p>
+      Hover either picture to raise the brass loupe; name three in a row and the
+      streak chime climbs. A wrong click costs 5 seconds and breaks the streak.
+      Keys: arrows + Enter mark, 1–4 name, H hint, Esc pause.</p>
     <div class="counts">
       <div class="count-chip"><b>${DL.COUNTS.scenes}</b>scenes</div>
       <div class="count-chip"><b>${DL.COUNTS.differences}</b>differences</div>
       <div class="count-chip"><b>${DL.COUNTS.types}</b>change types</div>
       <div class="count-chip"><b>x3</b>lantern bonus</div>
+      <div class="count-chip"><b>x2</b>brass loupe</div>
       <div class="count-chip"><b>${totals.stars}/${totals.maxStars}</b>stars earned</div>
     </div>
     <button class="big-btn" id="play">Open the ledger</button>
@@ -97,6 +100,7 @@ function hudHtml() {
     <div class="stat"><div class="num" id="found-num">${run.found.size}/7</div><div class="lab">Found</div></div>
     <div class="stat remaining"><div class="num" id="remain-num">${DL.remaining(run)}</div><div class="lab">Still hiding</div></div>
     <div class="stat timer"><div class="num ${run.secondsLeft <= 30 ? "low" : ""}" id="timer-num">${clock(run.secondsLeft)}</div><div class="lab">Time</div></div>
+    ${run.streak >= 2 ? `<div class="stat streak"><div class="num">x${run.streak}</div><div class="lab">Streak</div></div>` : ""}
     <div class="dusk-meter"><div class="lab"><span>${duskLab}</span><b>next find pays x${mult}</b></div>
       <div class="dusk-track"><div class="dusk-fill" style="transform:scaleX(${dusk})"></div>
       <div class="dusk-sun" style="left:${8 + dusk * 84}%"></div></div></div>
@@ -119,7 +123,7 @@ function renderPlay() {
   app.innerHTML = hudHtml()
     + `<div class="panels" id="panels">${panelHtml("left")}${panelHtml("right")}</div>`
     + pickerHtml() + `<div class="message" id="message">${esc(message)}</div>`;
-  app.querySelectorAll(".panel").forEach(p => p.addEventListener("click", onPanelClick));
+  app.querySelectorAll(".panel").forEach(p => { p.addEventListener("click", onPanelClick); DL.attachLoupe(p); });
   app.querySelectorAll(".type-btn").forEach(b => b.onclick = () => nameType(b.dataset.type));
   document.getElementById("hint").onclick = useHint;
   document.getElementById("pause").onclick = () => setPaused(true);
@@ -129,7 +133,7 @@ function refreshPanels() { // panels + HUD numbers, without rebuilding buttons
   const panels = document.getElementById("panels");
   if (!panels) return;
   panels.innerHTML = panelHtml("left") + panelHtml("right");
-  panels.querySelectorAll(".panel").forEach(p => p.addEventListener("click", onPanelClick));
+  panels.querySelectorAll(".panel").forEach(p => { p.addEventListener("click", onPanelClick); DL.attachLoupe(p); });
   const hud = app.querySelector(".hud");
   const tmp = document.createElement("div"); tmp.innerHTML = hudHtml();
   hud.replaceWith(tmp.firstChild);
@@ -156,7 +160,8 @@ function markAt(x, y) {
     run.pending = idx; DL.sfx.click();
     message = "Found one. What changed, right picture against left?";
   } else {
-    run.wrongClicks++; run.secondsLeft = Math.max(0, run.secondsLeft - DL.WRONG_CLICK_SECONDS);
+    run.wrongClicks++; run.streak = 0;
+    run.secondsLeft = Math.max(0, run.secondsLeft - DL.WRONG_CLICK_SECONDS);
     DL.sfx.wrongClick();
     message = `Nothing there — ${DL.WRONG_CLICK_SECONDS} seconds gone.`;
     const panels = document.getElementById("panels");
@@ -178,9 +183,11 @@ function nameType(typeId) {
   const res = DL.scoreFind(run, run.pending, typeId);
   DL.sfx.find(before, res.mult);
   if (!res.typeOk) DL.sfx.typeWrong();
+  if (res.typeOk && run.streak >= 3) DL.sfx.streak(run.streak);
   message = res.typeOk
     ? `Right — it was ${res.kind}. +${res.paid} at x${res.mult}.`
-    : `It was ${res.kind}, not ${typeId}. Half pay: +${res.paid}.`;
+      + (run.streak >= 3 ? ` Streak x${run.streak} — the chime climbs.` : "")
+    : `It was ${res.kind}, not ${typeId}. Half pay: +${res.paid}. Streak broken.`;
   refreshPanels();
   DL.floatText(document.getElementById("panels"), "+" + res.paid + (res.mult > 1 ? "  x" + res.mult : ""));
   if (DL.remaining(run) === 0) setTimeout(() => finishScene(true), 750);
@@ -189,7 +196,8 @@ function useHint() {
   if (!run || run.over || paused) return;
   const idx = DL.spendHint(run);
   if (idx < 0) { message = run.pending >= 0 ? "Name the change first." : "No hints left in this scene."; refreshPanels(); return; }
-  hintIdx = idx; DL.sfx.hint();
+  hintIdx = idx; sweep = true; DL.sfx.hint();
+  setTimeout(() => { sweep = false; if (uiScreen === "play" && !run.over) refreshPanels(); }, 1300);
   message = "Relit. One difference ringed in lantern gold — the dusk bonus is dead.";
   refreshPanels();
   DL.floatText(document.getElementById("panels"), "RELIT", "bad");
@@ -210,7 +218,7 @@ function showResults() {
   const rows = [
     ["Base finds", run.base],
     ["Dusk bonus" + (run.bonusDead ? " (died to a hint)" : " (kept alive)"), run.duskBonus],
-    [`Names right ${run.typeRight} · wrong ${run.typeWrong}`, ""],
+    [`Names right ${run.typeRight} · wrong ${run.typeWrong} · best streak x${run.bestStreak}`, ""],
     [`Wrong clicks ${run.wrongClicks} (−${run.wrongClicks * DL.WRONG_CLICK_SECONDS}s)`, ""],
     ["Time left " + clock(run.secondsLeft), run.won ? DL.timeBonus(run) : 0],
   ].map(([k, v]) => `<div class="row"><span>${k}</span><span>${v === "" ? "" : "+" + v}</span></div>`).join("");
@@ -317,6 +325,8 @@ function stageShot(n) {
     findN(1, 4, 96); run.pending = 4;
     message = "Name it right and it pays x3. Name it wrong and it pays half.";
     refreshPanels();
+    const d = DL.buildDiffs(DL.scenes[1])[4];
+    DL.showLoupeAt(document.querySelector('.panel[data-side="right"]'), d.cx / 600, d.cy / 450);
   }
   else if (n === 2) {                              // ledger, mid-campaign
     [3, 3, 2, 3, 2, 2, 1, 2].forEach((stars, i) =>

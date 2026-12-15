@@ -9,11 +9,59 @@ const W = 600, H = 450;
 
 function sky(scene, uid) {
   return `<defs><linearGradient id="sky${uid}" x1="0" y1="0" x2="0" y2="1">`
-    + `<stop offset="0" stop-color="${scene.sky[0]}"/><stop offset="1" stop-color="${scene.sky[1]}"/>`
-    + `</linearGradient><radialGradient id="glow${uid}">`
+    + `<stop offset="0" stop-color="${scene.sky[0]}"/><stop offset=".62" stop-color="${DL.mix(scene.sky[0], scene.sky[1], .62)}"/>`
+    + `<stop offset="1" stop-color="${scene.sky[1]}"/></linearGradient><radialGradient id="glow${uid}">`
     + `<stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb85c" stop-opacity=".45"/>`
-    + `<stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient></defs>`
+    + `<stop offset="1" stop-color="#ffb85c" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="vig${uid}" cx=".5" cy=".42" r=".85">`
+    + `<stop offset=".62" stop-color="#141033" stop-opacity="0"/><stop offset="1" stop-color="#141033" stop-opacity=".34"/></radialGradient>`
+    + `<linearGradient id="sweep${uid}" x1="0" x2="1">`
+    + `<stop offset="0" stop-color="#ffd98a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd98a" stop-opacity=".5"/>`
+    + `<stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient>`
+    // Brush-edge wobble: one displacement pass makes every edge hand-painted.
+    + `<filter id="brush${uid}" x="-2%" y="-2%" width="104%" height="104%">`
+    + `<feTurbulence type="fractalNoise" baseFrequency=".011 .017" numOctaves="2" seed="7" result="n"/>`
+    + `<feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></defs>`
     + R(0, 0, W, H, `url(#sky${uid})`);
+}
+// Deterministic speckle texture (paper grain / ground grit), same both sides.
+function speckle(seed, y0, y1, n, colour, op) {
+  let out = "", s = seed;
+  const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < n; i++)
+    out += C(Math.round(rnd() * W), Math.round(y0 + rnd() * (y1 - y0)), (1 + rnd() * 2.2).toFixed(1),
+      colour.replace("OP", (op * (.4 + rnd() * .6)).toFixed(2)));
+  return out;
+}
+// Festoon string lights on a sagging wire — fills the empty sky band.
+function stringLights(y, sag, bulbs, seed) {
+  const cols = ["#ffd166", "#ff8fa3", "#7fe0d4", "#ffb85c"];
+  let out = PATH(`M-10,${y} Q${W / 2},${y + sag * 2} ${W + 10},${y}`, "none")
+    .replace('fill="none"', `fill="none" stroke="rgba(20,16,51,.55)" stroke-width="2.5"`);
+  for (let i = 0; i < bulbs; i++) {
+    const t = (i + .5) / bulbs, x = -10 + t * (W + 20);
+    const yy = y + 2 * sag * 2 * t * (1 - t) + 7;
+    out += C(x.toFixed(0), yy.toFixed(0), 10, "rgba(255,217,138,.28)")
+      + C(x.toFixed(0), (yy + 3).toFixed(0), 5.2, cols[(i + seed) % 4]);
+  }
+  return out;
+}
+function bunting(y, sag) {
+  const cols = ["#c94f6d", "#e9c46a", "#2a9d8f", "#7b6fd6"];
+  let out = PATH(`M-10,${y} Q${W / 2},${y + sag * 2} ${W + 10},${y}`, "none")
+    .replace('fill="none"', `fill="none" stroke="rgba(43,33,53,.5)" stroke-width="2.5"`);
+  for (let i = 0; i < 11; i++) {
+    const t = (i + .5) / 11, x = -10 + t * (W + 20), yy = y + 4 * sag * t * (1 - t);
+    out += P(`${x - 13},${yy.toFixed(0)} ${x + 13},${yy.toFixed(0)} ${x},${(yy + 26).toFixed(0)}`, cols[i % 4]);
+  }
+  return out;
+}
+// Near foreground silhouettes in the bottom corners (behind the objects,
+// so depth without hiding a difference): foliage, parapet, dune grass.
+function foreground(colour) {
+  return PATH("M0,450 L0,404 Q34,388 58,410 Q86,396 104,424 Q124,414 138,450 Z", colour)
+    + PATH("M600,450 L600,400 Q562,386 540,410 Q512,394 494,422 Q474,412 460,450 Z", colour)
+    + C(26, 408, 17, colour) + C(574, 404, 19, colour);
 }
 function hills(colour, base, bumps) {
   let d = `M0,${base}`;
@@ -48,25 +96,40 @@ function waves(y, colour) {
 
 DL.backdrops = {
   harbor(s) {
-    return hills(s.far, 250, [[120, 150], [330, 120], [540, 160]])
-      + waves(252, s.ground) + planks(372, "#8a5a3b", "#6f4527")
-      + R(0, 364, W, 10, "#a06a42");
+    return hills(DL.shade(s.far, 1.3), 232, [[200, 130], [470, 116]])
+      + hills(s.far, 250, [[120, 150], [330, 120], [540, 160]])
+      + P("252,238 252,196 282,238", "rgba(255,246,229,.75)") + P("420,242 420,208 444,242", "rgba(255,246,229,.6)")
+      + waves(252, s.ground) + speckle(41, 258, 360, 60, "rgba(255,255,255,OP)", .5)
+      + planks(372, "#8a5a3b", "#6f4527") + R(0, 364, W, 10, "#a06a42")
+      + bunting(118, 30) + foreground("rgba(43,33,53,.34)");
   },
   market(s) {
     let stalls = "";
     for (let i = 0; i < 5; i++) {
       const x = i * 124 - 8;
+      const awn = i % 2 ? "#c94f6d" : "#2a9d8f";
       stalls += R(x + 8, 208, 104, 92, DL.shade(s.far, 1.15))
-        + P(`${x},212 ${x + 120},212 ${x + 96},168 ${x + 24},168`, i % 2 ? "#c94f6d" : "#2a9d8f")
-        + R(x + 24, 238, 72, 10, "rgba(43,33,53,.35)", 4);
+        + P(`${x},212 ${x + 120},212 ${x + 96},168 ${x + 24},168`, awn)
+        + P(`${x + 30},212 ${x + 54},212 ${x + 48},168 ${x + 36},168`, DL.shade(awn, 1.35))
+        + P(`${x + 78},212 ${x + 102},212 ${x + 90},168 ${x + 78},168`, DL.shade(awn, 1.35))
+        + R(x + 24, 238, 72, 10, "rgba(43,33,53,.35)", 4)
+        + C(x + 38, 262, 11, "#e9c46a") + C(x + 62, 266, 9, "#ff8fa3") + R(x + 78, 252, 16, 22, "#7b6fd6", 3)
+        + R(x + 30, 282, 60, 8, "rgba(255,217,138,.5)", 4);
     }
-    return hills(s.far, 210, [[160, 120], [430, 100]]) + stalls + planks(300, s.ground, DL.shade(s.ground, .78));
+    return hills(DL.shade(s.far, 1.35), 196, [[260, 108], [540, 128]])
+      + hills(s.far, 210, [[160, 120], [430, 100]]) + stalls
+      + planks(300, s.ground, DL.shade(s.ground, .78))
+      + speckle(97, 306, 444, 70, "rgba(255,233,168,OP)", .35)
+      + stringLights(96, 34, 13, 0) + stringLights(150, 26, 11, 2)
+      + foreground("rgba(20,16,51,.42)");
   },
   observatory(s) {
     return hills(s.far, 300, [[140, 170], [420, 140]])
       + PATH("M408,238 A74,74 0 0,1 556,238 Z", DL.shade(s.far, .8))
       + R(396, 238, 172, 66, DL.shade(s.far, .92)) + R(468, 150, 16, 60, DL.shade(s.far, .7))
+      + speckle(53, 60, 240, 40, "rgba(255,255,255,OP)", .5)
       + PATH("M0,318 Q200,286 600,322 L600,450 L0,450 Z", s.ground)
+      + speckle(59, 330, 444, 80, "rgba(20,60,30,OP)", .3)
       + PATH("M60,450 Q240,356 330,318 L392,318 Q300,380 210,450 Z", DL.shade(s.ground, 1.25));
   },
   station(s) {
@@ -75,7 +138,9 @@ DL.backdrops = {
       const x = 30 + i * 148;
       arches += PATH(`M${x},300 L${x},150 A62,62 0 0,1 ${x + 124},150 L${x + 124},300 L${x + 104},300 L${x + 104},158 A42,42 0 0,0 ${x + 20},158 L${x + 20},300 Z`, s.far);
     }
-    return arches + R(0, 300, W, 26, DL.shade(s.far, .8)) + planks(326, s.ground, DL.shade(s.ground, .75))
+    return R(0, 120, W, 180, DL.shade(s.far, 1.28)) + arches + stringLights(64, 24, 12, 1)
+      + R(0, 300, W, 26, DL.shade(s.far, .8)) + planks(326, s.ground, DL.shade(s.ground, .75))
+      + speckle(61, 332, 444, 60, "rgba(43,33,53,OP)", .3)
       + R(0, 402, W, 8, "#3a3f4a") + R(0, 424, W, 8, "#3a3f4a");
   },
   bakery(s) {
@@ -88,12 +153,15 @@ DL.backdrops = {
         row += R(x + 16, wy, 20, 26, "#fff3c4", 3) + R(x + 70, wy, 20, 26, "#fff3c4", 3);
       row += R(x + 12, 276, 88, 16, i % 2 ? "#c94f6d" : "#2a9d8f", 4);
     }
-    return row + planks(312, s.ground, DL.shade(s.ground, .8));
+    return row + planks(312, s.ground, DL.shade(s.ground, .8))
+      + speckle(67, 318, 444, 70, "rgba(120,72,40,OP)", .3)
+      + bunting(86, 32) + foreground("rgba(90,50,30,.3)");
   },
   cove(s) {
     return PATH("M0,450 L0,120 Q90,190 120,300 Q140,390 210,450 Z", s.far)
       + PATH("M600,450 L600,90 Q520,180 492,300 Q474,392 402,450 Z", DL.shade(s.far, .88))
-      + waves(268, s.ground) + E(300, 448, 240, 34, "#f2d492");
+      + waves(268, s.ground) + speckle(71, 276, 420, 70, "rgba(255,255,255,OP)", .55)
+      + E(300, 448, 240, 34, "#f2d492") + foreground("rgba(43,33,53,.3)");
   },
   library(s) {
     let shelves = R(0, 40, W, 330, s.far);
@@ -106,10 +174,14 @@ DL.backdrops = {
       }
       shelves += R(8, y + 58, W - 16, 9, DL.shade(s.far, .65));
     }
-    return shelves + planks(370, s.ground, DL.shade(s.ground, .75));
+    return shelves + stringLights(26, 18, 11, 3)
+      + planks(370, s.ground, DL.shade(s.ground, .75))
+      + speckle(73, 376, 444, 50, "rgba(43,33,53,OP)", .35) + foreground("rgba(30,18,10,.4)");
   },
   beach(s) {
-    return waves(196, s.far) + PATH("M0,300 Q220,272 600,306 L600,450 L0,450 Z", s.ground)
+    return waves(196, s.far) + speckle(79, 204, 292, 60, "rgba(255,255,255,OP)", .55)
+      + PATH("M0,300 Q220,272 600,306 L600,450 L0,450 Z", s.ground)
+      + speckle(83, 320, 444, 80, "rgba(190,140,60,OP)", .35) + bunting(120, 28)
       + PATH("M0,300 Q220,272 600,306 L600,326 Q220,294 0,322 Z", "#fff6e5");
   },
   farm(s) {
@@ -117,7 +189,9 @@ DL.backdrops = {
     for (let i = 0; i < 7; i++)
       rows += PATH(`M${-60 + i * 104},450 L${210 + i * 34},296`, "none")
         .replace('fill="none"', `fill="none" stroke="${DL.shade(s.ground, .78)}" stroke-width="13"`);
-    return hills(s.far, 292, [[150, 196], [450, 176]])
+    return hills(DL.shade(s.far, 1.3), 276, [[300, 180], [560, 200]])
+      + hills(s.far, 292, [[150, 196], [450, 176]])
+      + speckle(89, 310, 444, 80, "rgba(40,90,30,OP)", .3)
       + R(438, 196, 118, 92, "#b84a39") + P("428,198 566,198 497,146", "#7c3a2d")
       + R(478, 238, 38, 50, "#7c3a2d", 3) + R(488, 206, 20, 20, "#fff3c4", 3) + rows;
   },
@@ -129,7 +203,9 @@ DL.backdrops = {
     for (let i = 0; i < 5; i++)
       curtain += PATH(`M${16 + i * 16},0 Q${8 + i * 14},230 ${26 + i * 13},450`, "none")
         .replace('fill="none"', `fill="none" stroke="rgba(43,33,53,.35)" stroke-width="7"`);
-    return R(70, 40, 460, 330, s.far) + planks(370, s.ground, DL.shade(s.ground, .72)) + curtain;
+    return R(70, 40, 460, 330, s.far) + speckle(101, 60, 350, 70, "rgba(255,217,138,OP)", .5)
+      + stringLights(72, 22, 11, 1)
+      + planks(370, s.ground, DL.shade(s.ground, .72)) + curtain;
   },
   winter(s) {
     let pines = "";
@@ -139,12 +215,22 @@ DL.backdrops = {
         + P(`${x - 15},${300 - h * .55} ${x + 15},${300 - h * .55} ${x},${286 - h}`, DL.shade(s.far, 1.2));
     }
     return hills(DL.shade(s.far, 1.5), 306, [[180, 210], [460, 190]]) + pines
-      + PATH("M0,318 Q240,292 600,324 L600,450 L0,450 Z", s.ground);
+      + PATH("M0,318 Q240,292 600,324 L600,450 L0,450 Z", s.ground)
+      + speckle(103, 40, 300, 90, "rgba(255,255,255,OP)", .65)
+      + speckle(107, 330, 444, 50, "rgba(126,147,201,OP)", .4)
+      + foreground("rgba(46,58,110,.4)");
   },
   rooftop(s) {
     let roof = R(0, 330, W, 120, s.ground);
     for (let x = 20; x < W; x += 64) roof += L(x, 330, x - 20, 450, DL.shade(s.ground, .8), 4);
-    return skyline(s.far, 332, 17) + roof + R(0, 322, W, 12, DL.shade(s.ground, 1.2));
+    const tower = R(96, 196, 54, 44, DL.shade(s.far, .8)) + P("90,198 156,198 123,168", DL.shade(s.far, .65))
+      + L(104, 240, 96, 330, DL.shade(s.far, .8), 6) + L(142, 240, 150, 330, DL.shade(s.far, .8), 6)
+      + L(452, 150, 452, 330, DL.shade(s.far, .8), 5) + L(428, 176, 476, 176, DL.shade(s.far, .8), 4)
+      + L(436, 202, 468, 202, DL.shade(s.far, .8), 4) + C(452, 144, 5, "#ff5964");
+    return skyline(DL.shade(s.far, 1.45), 332, 29) + skyline(s.far, 332, 17) + tower
+      + roof + R(0, 322, W, 12, DL.shade(s.ground, 1.2))
+      + speckle(109, 338, 444, 60, "rgba(255,233,168,OP)", .3)
+      + stringLights(108, 30, 13, 1) + foreground("rgba(16,12,38,.45)");
   },
 };
 DL.backdropSvg = function (scene, uid) {

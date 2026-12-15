@@ -30,6 +30,10 @@ DL.sfx = {
     const f = LADDER[Math.min(foundCount, 6)] * (mult === 3 ? 1.5 : mult === 2 ? 1.25 : 1);
     tone(f, 0, .5, "sine", .2); tone(f * 2, .02, .35, "triangle", .07);
   },
+  streak(n) { // combo chime: a rising arpeggio, longer as the streak grows
+    const base = 659.25 * Math.pow(1.059, Math.min(n, 7));
+    [1, 1.25, 1.5, 2].slice(0, n >= 5 ? 4 : 3).forEach((m, i) => tone(base * m, i * .07, .45, "triangle", .15));
+  },
   typeWrong() { tone(220, 0, .25, "triangle", .14); tone(196, .12, .3, "triangle", .12); },
   wrongClick() { tone(98, 0, .22, "sine", .22); tone(73, 0, .3, "triangle", .14); },
   hint() { [880, 659.25, 523.25].forEach((f, i) => tone(f, i * .09, .4, "sine", .13)); },

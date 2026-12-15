@@ -33,7 +33,7 @@ DL.glowFor = function (foundCount, bonusDead) {
 // One scene attempt. Pure bookkeeping; board-ui owns clocks and pixels.
 DL.newRun = function (sceneIndex) {
   return {
-    sceneIndex, found: new Set(), pending: -1, strikes: 0,
+    sceneIndex, found: new Set(), pending: -1, strikes: 0, streak: 0, bestStreak: 0,
     hintsLeft: DL.HINTS_PER_SCENE, bonusDead: false, hinted: new Set(),
     base: 0, duskBonus: 0, typeRight: 0, typeWrong: 0, wrongClicks: 0,
     secondsLeft: DL.scenes[sceneIndex].time, over: false, won: false,
@@ -52,7 +52,8 @@ DL.scoreFind = function (run, diffIndex, namedType) {
   const paid = typeOk ? full : Math.round(full / 2);
   run.base += Math.min(DL.BASE_POINTS, paid);
   run.duskBonus += Math.max(0, paid - DL.BASE_POINTS);
-  if (typeOk) run.typeRight++; else { run.typeWrong++; run.strikes++; }
+  if (typeOk) { run.typeRight++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak); }
+  else { run.typeWrong++; run.strikes++; run.streak = 0; }
   run.found.add(diffIndex);
   run.pending = -1;
   return { paid, mult, typeOk, kind };
@@ -66,7 +67,7 @@ DL.spendHint = function (run) {
   const idx = diffs.findIndex((d, i) => !run.found.has(i));
   if (idx < 0) return -1;
   run.hintsLeft--;
-  run.bonusDead = true;
+  run.bonusDead = true; run.streak = 0;
   run.hinted.add(idx);
   run.found.add(idx);
   run.base += DL.BASE_POINTS;
